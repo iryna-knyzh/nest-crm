@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Onest', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --color-paper: #f6f5f1;
+  --color-ink: #16181d;
+  --color-muted: #6b6f78;
+  --color-line: #e3e1da;
+  --color-accent: #1d3fd8;
+  --color-accent-soft: #e8ecfd;
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+}
+
+@utility input {
+  @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-white hover:bg-accent/90;
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-white hover:bg-paper;
+}
+@utility card {
+  @apply rounded-xl border border-line bg-white;
+}
+@utility num {
+  @apply font-mono tabular-nums;
+}

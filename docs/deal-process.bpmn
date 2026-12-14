@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_crm" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="DealProcess" name="Обробка ліда та угоди" isExecutable="false">
+    <bpmn:startEvent id="Start" name="Лід надійшов (POST /api/leads)">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Intake" name="Знайти або створити клієнта, створити угоду NEW і задачу «зв'язатися» (24 год)">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Qualify" name="Менеджер кваліфікує ліда">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="G1" name="Цільовий?">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+      <bpmn:outgoing>fLost1</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Proposal" name="QUALIFIED → PROPOSAL: підготувати КП">
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Negotiation" name="NEGOTIATION: узгодити умови">
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="G2" name="Погодились?">
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>fWon</bpmn:outgoing>
+      <bpmn:outgoing>fLost2</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Won" name="WON: closedAt = now, клієнт → ACTIVE">
+      <bpmn:incoming>fWon</bpmn:incoming>
+      <bpmn:outgoing>fEndWon</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndWon" name="Угода виграна">
+      <bpmn:incoming>fEndWon</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndLost" name="LOST (може відкрити лише адмін)">
+      <bpmn:incoming>fLost1</bpmn:incoming>
+      <bpmn:incoming>fLost2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="Start" targetRef="Intake" />
+    <bpmn:sequenceFlow id="f2" sourceRef="Intake" targetRef="Qualify" />
+    <bpmn:sequenceFlow id="f3" sourceRef="Qualify" targetRef="G1" />
+    <bpmn:sequenceFlow id="f4" name="так" sourceRef="G1" targetRef="Proposal" />
+    <bpmn:sequenceFlow id="fLost1" name="ні" sourceRef="G1" targetRef="EndLost" />
+    <bpmn:sequenceFlow id="f5" sourceRef="Proposal" targetRef="Negotiation" />
+    <bpmn:sequenceFlow id="f6" sourceRef="Negotiation" targetRef="G2" />
+    <bpmn:sequenceFlow id="fWon" name="так" sourceRef="G2" targetRef="Won" />
+    <bpmn:sequenceFlow id="fLost2" name="ні" sourceRef="G2" targetRef="EndLost" />
+    <bpmn:sequenceFlow id="fEndWon" sourceRef="Won" targetRef="EndWon" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="DealProcess">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="152" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Intake_di" bpmnElement="Intake"><dc:Bounds x="240" y="160" width="140" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Qualify_di" bpmnElement="Qualify"><dc:Bounds x="430" y="160" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G1_di" bpmnElement="G1" isMarkerVisible="true"><dc:Bounds x="595" y="175" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Proposal_di" bpmnElement="Proposal"><dc:Bounds x="690" y="160" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Negotiation_di" bpmnElement="Negotiation"><dc:Bounds x="870" y="160" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G2_di" bpmnElement="G2" isMarkerVisible="true"><dc:Bounds x="1045" y="175" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Won_di" bpmnElement="Won"><dc:Bounds x="1140" y="160" width="130" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndWon_di" bpmnElement="EndWon"><dc:Bounds x="1322" y="182" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndLost_di" bpmnElement="EndLost"><dc:Bounds x="1052" y="342" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1"><di:waypoint x="188" y="200" /><di:waypoint x="240" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2"><di:waypoint x="380" y="200" /><di:waypoint x="430" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3"><di:waypoint x="550" y="200" /><di:waypoint x="595" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4"><di:waypoint x="645" y="200" /><di:waypoint x="690" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fLost1_di" bpmnElement="fLost1"><di:waypoint x="620" y="225" /><di:waypoint x="620" y="360" /><di:waypoint x="1052" y="360" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5"><di:waypoint x="820" y="200" /><di:waypoint x="870" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6"><di:waypoint x="1000" y="200" /><di:waypoint x="1045" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fWon_di" bpmnElement="fWon"><di:waypoint x="1095" y="200" /><di:waypoint x="1140" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fLost2_di" bpmnElement="fLost2"><di:waypoint x="1070" y="225" /><di:waypoint x="1070" y="342" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fEndWon_di" bpmnElement="fEndWon"><di:waypoint x="1270" y="200" /><di:waypoint x="1322" y="200" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
