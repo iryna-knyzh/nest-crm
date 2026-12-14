@@ -22,42 +22,32 @@ Demo accounts (password `demo1234`): `admin@demo.ua` (admin), `manager@demo.ua` 
 
 **Frontend:** React 19, TypeScript, Vite, TanStack React Query, axios, React Router, react-hook-form + zod, Tailwind CSS 4
 
-**Infra:** Docker (multi-stage), Railway, GitHub Actions CI
+**Infra:** Docker (multi-stage) + Docker Compose, Railway, GitHub Actions CI
 
 ## Getting Started
 
-Requirements: Node.js 22+ and a PostgreSQL database.
+Requires [Docker](https://docs.docker.com/get-docker/).
 
 ```bash
 git clone https://github.com/iryna-knyzh/nest-crm.git
 cd nest-crm
+docker compose up
 ```
 
-Backend:
+Open http://localhost:3000 and sign in as `admin@demo.ua` / `demo1234`. Migrations and demo data are applied on start.
+
+<details>
+<summary>Development mode with hot reload</summary>
 
 ```bash
-cd server
-npm install
-cp .env.example .env              # set DATABASE_URL, JWT_SECRET, LEADS_API_KEY
-npx prisma migrate deploy
-npm run seed                      # demo users and data
-npm run start:dev                 # http://localhost:3000/api, docs at /api/docs
+docker compose up db -d                                   # only Postgres
+cd server && cp .env.example .env && npm install && npx prisma migrate deploy && npm run seed && npm run start:dev
+cd client && npm install && npm run dev                   # http://localhost:5173
 ```
 
-Frontend (in a second terminal):
+Tests: `cd server && npm run test:cov`.
 
-```bash
-cd client
-npm install
-npm run dev                       # http://localhost:5173, /api is proxied to :3000
-```
-
-Tests and checks:
-
-```bash
-cd server && npm test             # Jest unit tests
-cd client && npm run lint && npm run build
-```
+</details>
 
 ## Features
 
