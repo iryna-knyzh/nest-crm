@@ -6,7 +6,7 @@ NestJS + Prisma + PostgreSQL on the backend, React + React Query on the frontend
 
 ## Live Preview
 
-[DEMO LINK](__LIVE_URL__) · [Swagger API docs](__LIVE_URL__/api/docs)
+[DEMO LINK](https://web-production-aaf93080.up.railway.app) · [Swagger API docs](https://web-production-aaf93080.up.railway.app/api/docs)
 
 Demo accounts (password `demo1234`): `admin@demo.ua` (admin), `manager@demo.ua` (manager). The login page fills them in with one click.
 
@@ -74,7 +74,7 @@ cd client && npm run lint && npm run build
 ### API example: send a lead
 
 ```bash
-curl -X POST __LIVE_URL__/api/leads \
+curl -X POST https://web-production-aaf93080.up.railway.app/api/leads \
   -H "x-api-key: <LEADS_API_KEY>" -H "content-type: application/json" \
   -d '{"name":"Петро Іваненко","phone":"+380501234567","subject":"Сайт для ОСББ","budget":20000,"source":"landing"}'
 # {"clientId":7,"dealId":8,"duplicate":false}
