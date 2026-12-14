@@ -22,7 +22,7 @@ Demo accounts (password `demo1234`): `admin@demo.ua` (admin), `manager@demo.ua` 
 
 **Frontend:** React 19, TypeScript, Vite, TanStack React Query, axios, React Router, react-hook-form + zod, Tailwind CSS 4
 
-**Infra:** Docker (multi-stage) + Docker Compose, Railway, GitHub Actions CI
+**Infra:** Docker (multi-stage) + Docker Compose, GitHub Actions CI, Railway (auto-deploys on every push to `main`)
 
 ## Getting Started
 
