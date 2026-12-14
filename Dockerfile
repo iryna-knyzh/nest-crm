@@ -26,6 +26,8 @@ COPY --from=server /app/server/dist ./dist
 COPY --from=server /app/server/prisma ./prisma
 COPY --from=server /app/server/package.json ./
 COPY --from=client /app/client/dist /app/client/dist
+# Run as the unprivileged user that ships with the node image.
+USER node
 EXPOSE 3000
 # Apply migrations, seed demo data (idempotent), start the API + static client.
 CMD ["npm", "run", "start:prod"]

@@ -63,6 +63,8 @@ Tests: `cd server && npm run test:cov`.
 
 ### API example: send a lead
 
+Call this endpoint from your website's **backend**: an API key placed in browser JavaScript is public. The endpoint is limited to 30 requests per minute per IP.
+
 ```bash
 curl -X POST https://web-production-aaf93080.up.railway.app/api/leads \
   -H "x-api-key: <LEADS_API_KEY>" -H "content-type: application/json" \

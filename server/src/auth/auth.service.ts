@@ -4,6 +4,10 @@ import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
 
+// Compared against when the email is unknown, so both failure paths take the same time
+// and response timing does not reveal which emails are registered.
+const DUMMY_HASH = bcrypt.hashSync('timing-equalizer', 10);
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -13,8 +17,9 @@ export class AuthService {
 
   async login({ email, password }: LoginDto) {
     const user = await this.prisma.user.findUnique({ where: { email: email.toLowerCase() } });
-    // Same message for unknown email and wrong password: don't leak which one failed.
-    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    // Same message and same bcrypt cost for unknown email and wrong password.
+    const valid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
+    if (!user || !valid) {
       throw new UnauthorizedException('Invalid email or password');
     }
     const accessToken = await this.jwt.signAsync({ sub: user.id, email: user.email, role: user.role });

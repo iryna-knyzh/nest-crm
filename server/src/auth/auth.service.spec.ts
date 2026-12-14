@@ -2,6 +2,12 @@ import { UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { AuthService } from './auth.service';
 
+// Real bcrypt behaviour, but `compare` is observable.
+jest.mock('bcryptjs', () => {
+  const actual = jest.requireActual('bcryptjs');
+  return { ...actual, compare: jest.fn(actual.compare) };
+});
+
 describe('AuthService', () => {
   const prisma = { user: { findUnique: jest.fn() } };
   const jwt = { signAsync: jest.fn().mockResolvedValue('token') };
@@ -24,8 +30,9 @@ describe('AuthService', () => {
     await expect(service.login({ email: 'a@b.c', password: 'nope123' })).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
-  it('rejects an unknown email', async () => {
+  it('rejects an unknown email after a full bcrypt compare (no timing leak)', async () => {
     prisma.user.findUnique.mockResolvedValue(null);
     await expect(service.login({ email: 'x@y.z', password: 'secret1' })).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(bcrypt.compare).toHaveBeenCalledTimes(1);
   });
 });
