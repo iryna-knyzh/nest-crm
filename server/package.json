@@ -70,6 +70,19 @@
         }
       ]
     },
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "**/*.service.ts",
+      "**/*.guard.ts",
+      "**/*.rules.ts",
+      "common/paginate.ts",
+      "!prisma/**"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "lines": 70,
+        "branches": 60
+      }
+    }
   }
 }
